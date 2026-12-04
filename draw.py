@@ -564,7 +564,34 @@ ALSO = [
     "A small plane hits a Texas home, two killed",
     "Bangkok\u2013Beijing rail journey",
     "Seattle students walk out over Initiative 638",
+    "Poland's defence chief warns NATO lacks the air defence to meet Russian threats",
+    "The UN chief warns Middle East shipping disruption could start new conflicts",
+    "A five-year-old drowns in Gaza floodwater as the UN presses Israel on aid",
+    "Syria's naval chief is killed in Saudi Arabia",
+    "Mercedes-Benz and the UAW back a bill to ban Chinese vehicles in the US",
 ]
+
+# one-line region spread, counted from the nine cards and the 26 also-on-the-day
+# lines above (35 stories in all): cards 2 ME / 1 EU / 2 GLOBAL / 1 AM / 1 OC /
+# 1 SEA / 1 AF; also 6 EU / 6 ME / 9 AM / 3 SEA / 2 SA / 1 GLOBAL.
+REGION_BAR = [
+    ("REGION SPREAD", "#b3272c"),
+    ("EUROPE 6", None), ("MIDDLE EAST 8", None), ("AMERICAS 10", None),
+    ("SOUTHEAST ASIA 4", None), ("GLOBAL 3", None), ("SOUTH ASIA 2", None),
+    ("AFRICA 1", None), ("OCEANIA 1", None),
+]
+
+
+METHOD = [
+    ("Gaza force", "Announced today; 60-day window"),
+    ("Kyiv toll", "4 killed today; German embassy damaged"),
+    ("Nvidia chips", "CEO testified today; \u2018smuggled\u2019 to China"),
+    ("Paris remains", "134 years after the 1890s exhibition"),
+    ("El Ni\u00f1o", "UN warning issued today"),
+]
+
+HOW_TO_READ = ("Confirmed: official or two outlets.  Reported: one outlet.  "
+               "Scenes are drawn, not photographs.")
 
 
 # --------------------------------------------------------------------------- #
@@ -573,7 +600,7 @@ ALSO = [
 def masthead(d):
     d.rectangle([MG, 8, W - MG, 152], fill=BAND)
     spread(d, MG + 14, 16, "THE WORLD IN ONE DAY", F(SANS_B, 22), "#f7f2e6", 3.4)
-    sources = "30 STORIES  \u00b7  9 REGIONS  \u00b7  41 SOURCES"
+    sources = "35 STORIES  \u00b7  8 REGIONS  \u00b7  41 SOURCES"
     s1, f1 = fit1(sources, SANS, 12, 420, "masthead sources")
     d.text((W - MG - 14, 24), s1, font=f1, fill="#c8d2dc", anchor="rt")
     # the date, measured to sit inside the margins (58px -> 903px wide)
@@ -610,6 +637,20 @@ def numbers_band(d, y):
         for line in cap_l:
             d.text((x + 10, cy), line, font=cf, fill=MUTED, anchor="lt")
             cy += 9.5
+
+
+def region_bar(d, y):
+    h = 14
+    d.rectangle([MG, y, W - MG, y + h], fill=PANEL, outline=HAIR)
+    f = F(SANS_B, 10)
+    x = MG + 10
+    last = len(REGION_BAR) - 1
+    for i, (text, colour) in enumerate(REGION_BAR):
+        d.text((x, y + 2), text, font=f, fill=colour or TEXT, anchor="lt")
+        x += tw(text, f) + 12
+        if i and i < last:
+            d.text((x - 9, y + 2), "\u00b7", font=f, fill="#b4ada0", anchor="lt")
+            x += 4
 
 
 def hero_row(d, y):
@@ -660,24 +701,55 @@ def medium_grid(d, y0):
 
 
 def bottom_band(d, y0):
-    draw_map(d, (MG, y0, 470, 210))
-    x = 498
-    spread(d, x, y0 + 2, "ALSO ON THE DAY", F(SANS_B, 11), RED, 2.6)
-    cy = y0 + 18
+    d.line([(MG, y0 - 6), (W - MG, y0 - 6)], fill=HAIR)
+    # column 1: the map
+    draw_map(d, (MG, y0, 470, 244))
+    # column 2: also on the day
+    lx, lr = 496, 852
+    spread(d, lx, y0 + 2, "ALSO ON THE DAY", F(SANS_B, 11), RED, 2.6)
+    size = 9
+    while size > 6 and any(tw(i, F(SANS, size)) > lr - (lx + 18) for i in ALSO):
+        size -= 1
+    if size != 9:
+        FITS.append(("also list", 9, size))
+        print("WARN fit: %-30s %dpx -> %dpx (one line each)"
+              % ("also list", 9, size))
+    af = F(SANS, size)
+    cy = y0 + 20
     for i, item in enumerate(ALSO):
-        d.text((x, cy), "%02d" % (i + 1), font=F(SANS_B, 9), fill=RED, anchor="lt")
-        line, lf = fit1(item, SANS, 9, 1008 - (x + 22), "also %02d" % (i + 1))
-        d.text((x + 22, cy), line, font=lf, fill=TEXT if i < 6 else MUTED, anchor="lt")
-        cy += 9.5
+        d.text((lx, cy), "%02d" % (i + 1), font=F(SANS_B, size), fill=RED, anchor="lt")
+        d.text((lx + 18, cy), item, font=af, fill=TEXT if i < 8 else MUTED, anchor="lt")
+        cy += 9.2
+    # column 3: date check & method
+    mx0, mx1 = 858, W - MG
+    d.rectangle([mx0, y0, mx1, y0 + 272], fill=PANEL, outline=HAIR)
+    spread(d, mx0 + 8, y0 + 5, "DATE CHECK & METHOD", F(SANS_B, 8), RED, 1.2)
+    iw = (mx1 - mx0) - 16
+    cy = y0 + 22
+    for label, detail in METHOD:
+        d.text((mx0 + 8, cy), label, font=F(SANS_B, 9), fill=TEXT, anchor="lt")
+        det, df = fit(detail, SANS, 8, iw, 2, "method " + label)
+        cy += 11
+        for line in det:
+            d.text((mx0 + 8, cy), line, font=df, fill=MUTED, anchor="lt")
+            cy += 9.2
+        cy += 9
+    d.line([(mx0 + 8, y0 + 200), (mx1 - 8, y0 + 200)], fill=HAIR)
+    spread(d, mx0 + 8, y0 + 206, "HOW TO READ", F(SANS_B, 8), RED, 1.2)
+    leg, lf = fit(HOW_TO_READ, SANS, 8, iw, 5, "how to read")
+    cy = y0 + 220
+    for line in leg:
+        d.text((mx0 + 8, cy), line, font=lf, fill=MUTED, anchor="lt")
+        cy += 9.2
 
 
 def footer(d):
-    d.line([(MG, 922), (W - MG, 922)], fill="#9a9384")
+    d.line([(MG, 988), (W - MG, 988)], fill="#9a9384")
     line, lf = fit1("Scenes are drawn, not photographs.  Sources: Reuters, AP, "
                     "Kyiv Post, AFP, ABC, UN, Al Jazeera.  "
                     "make.fun  \u00b7  news-image-20261204", SANS, 10, 992,
                     "footer")
-    d.text((MG, 932), line, font=lf, fill=DIM, anchor="lt")
+    d.text((MG, 994), line, font=lf, fill=DIM, anchor="lt")
 
 
 def main():
@@ -685,9 +757,10 @@ def main():
     d = ImageDraw.Draw(img)
     masthead(d)
     numbers_band(d, 158)
-    hero_row(d, 236)
-    medium_grid(d, 462)
-    bottom_band(d, 692)
+    region_bar(d, 232)
+    hero_row(d, 254)
+    medium_grid(d, 480)
+    bottom_band(d, 710)
     footer(d)
     out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "entry.png")
     img.save(out, "PNG", optimize=True)
