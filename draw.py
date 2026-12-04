@@ -14,15 +14,18 @@ from PIL import Image, ImageDraw, ImageFont
 W = H = 1024
 MG = 16
 
-BG = "#071426"
-PANEL = "#0d1f33"
-HAIR = "#1e3a55"
-CYAN = "#6fe3d0"
-AMBER = "#f2b544"
-RED = "#e2574c"
-TEXT = "#dbe7f2"
-MUTED = "#8fa6bd"
-DIM = "#5c748c"
+# printed-newspaper palette
+BG = "#f7f2e6"          # page
+PANEL = "#fffdf6"       # card fill
+HAIR = "#c8c1b1"        # thin rule / card border
+CREAM = "#efe6cf"       # numbers strip
+BAND = "#0f2136"        # header band
+CYAN = "#b3272c"        # accent: red, used for kickers and figures
+AMBER = "#e8a33d"       # secondary warmth inside scenes
+RED = "#b3272c"
+TEXT = "#16202c"        # ink
+MUTED = "#5d666f"       # body
+DIM = "#7d848b"         # sources
 
 FD = "/usr/share/fonts/truetype/dejavu/"
 SANS_B = FD + "DejaVuSans-Bold.ttf"
@@ -174,14 +177,13 @@ def star(d, cx, cy, r, fill, points=5, inner=0.42, rot=-90):
     d.polygon(pts, fill=fill)
 
 
-def person(S, cx, feet, hpx, body, skin, helm):
+def person(S, cx, feet, hpx, body, skin, helm, web="#4b6152"):
     """Small standing figure with a helmet; all sizes in pixels."""
     w = hpx * 0.26
     S.prect(cx - w * 1.05, feet - hpx * 0.45, cx - w * 0.10, feet, body)
     S.prect(cx + w * 0.10, feet - hpx * 0.45, cx + w * 1.05, feet, body)
     S.prect(cx - w * 1.25, feet - hpx * 0.84, cx + w * 1.25, feet - hpx * 0.42, body)
-    S.prect(cx - w * 0.68, feet - hpx * 0.80, cx + w * 0.68, feet - hpx * 0.52,
-            "#41543f")
+    S.prect(cx - w * 0.68, feet - hpx * 0.80, cx + w * 0.68, feet - hpx * 0.52, web)
     hr = hpx * 0.105
     cy = feet - hpx * 0.91
     S.pell(cx - hr, cy - hr, cx + hr, cy + hr, skin)
@@ -193,8 +195,8 @@ def mine(S, u, v, r):
     for k in range(8):
         a = math.radians(k * 45)
         S.d.line([(cx, cy), (cx + r * 1.85 * math.cos(a), cy + r * 1.85 * math.sin(a))],
-                 fill="#46586b", width=3)
-    S.d.ellipse([cx - r, cy - r, cx + r, cy + r], fill="#2b3444", outline="#7d8fa2")
+                 fill="#7e8b93", width=3)
+    S.d.ellipse([cx - r, cy - r, cx + r, cy + r], fill="#3d4a5c", outline="#8a949c")
     S.d.ellipse([cx - r * 0.45, cy - r * 0.45, cx + r * 0.2, cy + r * 0.2], fill=RED)
 
 
@@ -206,119 +208,117 @@ def blast(S, u, v, r):
         S.d.polygon([(cx + r1 * math.cos(a), cy + r1 * math.sin(a)),
                      (cx + r0 * math.cos(a + 0.36), cy + r0 * math.sin(a + 0.36)),
                      (cx + r0 * math.cos(a - 0.36), cy + r0 * math.sin(a - 0.36))],
-                    fill=AMBER)
-    rr = r * 0.22
-    S.d.ellipse([cx - rr, cy - rr, cx + rr, cy + rr], fill="#fff2cf")
+                    fill=RED)
+    rr = r * 0.26
+    S.d.ellipse([cx - rr, cy - rr, cx + rr, cy + rr], fill="#f6d24a")
 
 
 # --------------------------------------------------------------------------- #
-# The nine illustrations: flat shapes, no blur, no gradient.
+# The nine scenes: light paper behind dark flat shapes, one strong accent each.
 # --------------------------------------------------------------------------- #
 def art_gaza(S):
-    """A peacekeeping force: blue helmets, a white UN-style flag, ruined town."""
-    S.rect(0, 0, 1, 1, "#0b1a29")
-    S.circ(0.90, 0.20, 0.12, AMBER)
-    S.circ(0.93, 0.16, 0.105, "#0b1a29")
-    S.rect(0, 0.58, 1, 1, "#2c2517")
-    S.poly([(0, 0.58), (0.28, 0.50), (0.58, 0.60), (0.82, 0.53), (1, 0.60),
-            (1, 0.70), (0, 0.70)], "#3a3120")
-    for u0, u1, top in ((0.01, 0.10, 0.30), (0.11, 0.17, 0.42), (0.18, 0.27, 0.22)):
-        S.rect(u0, top, u1, 0.60, "#132a3c")
-    S.poly([(0.18, 0.22), (0.203, 0.11), (0.222, 0.20), (0.242, 0.13),
-            (0.27, 0.22), (0.27, 0.34), (0.18, 0.34)], "#132a3c")
-    for u, v in ((0.035, 0.36), (0.065, 0.48), (0.13, 0.50), (0.232, 0.28)):
-        S.rect(u, v, u + 0.012, v + 0.06, AMBER)
+    """A peacekeeping force: blue helmets, a UN-style flag, a ruined town."""
+    S.rect(0, 0, 1, 1, "#f0e0b6")
+    S.circ(0.90, 0.20, 0.12, "#e0932c")
+    S.rect(0, 0.56, 1, 1, "#d9c294")
+    S.poly([(0, 0.56), (0.28, 0.48), (0.58, 0.58), (0.82, 0.51), (1, 0.58),
+            (1, 0.70), (0, 0.70)], "#cbb489")
+    for u0, u1, top in ((0.01, 0.10, 0.28), (0.11, 0.17, 0.40), (0.18, 0.27, 0.20)):
+        S.rect(u0, top, u1, 0.58, "#33465c")
+    S.poly([(0.18, 0.20), (0.203, 0.09), (0.222, 0.18), (0.242, 0.11),
+            (0.27, 0.20), (0.27, 0.32), (0.18, 0.32)], "#33465c")
+    for u, v in ((0.035, 0.34), (0.065, 0.46), (0.13, 0.48), (0.232, 0.26)):
+        S.rect(u, v, u + 0.012, v + 0.06, "#f6d24a")
     # the force's flag: white field, blue disc
-    S.pline(S.w * 0.31, S.h * 0.04, S.w * 0.31, S.h * 0.64, "#cfdae4", 2)
-    S.prect(S.w * 0.31, S.h * 0.06, S.w * 0.31 + S.h * 0.40, S.h * 0.30, "#eef3f7")
+    S.pline(S.w * 0.31, S.h * 0.04, S.w * 0.31, S.h * 0.64, "#8a949c", 2)
+    S.prect(S.w * 0.31, S.h * 0.06, S.w * 0.31 + S.h * 0.40, S.h * 0.30, "#fffdf6")
+    S.prect(S.w * 0.31, S.h * 0.06, S.w * 0.31 + S.h * 0.40, S.h * 0.30,
+            None, "#8a949c", 2)
     S.pell(S.w * 0.31 + S.h * 0.09, S.h * 0.11,
-           S.w * 0.31 + S.h * 0.31, S.h * 0.25, "#3f7fd6")
-    # three peacekeepers, blue helmets, green webbing
+           S.w * 0.31 + S.h * 0.31, S.h * 0.25, "#2f6fd0")
+    # three peacekeepers, blue helmets
     hpx = S.h * 0.64
     for i, u in enumerate((0.50, 0.64, 0.78)):
         person(S, u * S.w, S.h * (0.96 - 0.02 * i), hpx * (0.94 + 0.04 * i),
-               "#2f4031", "#8a6a4a", "#3f7fd6")
+               "#1b2b3a", "#c99b6d", "#2f6fd0", "#33566f")
 
 
 def art_kyiv(S):
     """A shopping centre on fire: wide glazed front, flames, smoke columns."""
-    S.rect(0, 0, 1, 1, "#0d1524")
+    S.rect(0, 0, 1, 1, "#e8e3d6")
     S.poly([(0.08, 0.44), (0.11, 0.20), (0.18, 0.02), (0.26, 0.00), (0.23, 0.16),
-            (0.19, 0.44)], "#25303c")
+            (0.19, 0.44)], "#b9bcb8")
     S.poly([(0.20, 0.44), (0.24, 0.14), (0.31, 0.03), (0.36, 0.09), (0.30, 0.24),
-            (0.28, 0.44)], "#33404e")
+            (0.28, 0.44)], "#a5a9a6")
     S.poly([(0.58, 0.44), (0.62, 0.22), (0.70, 0.08), (0.75, 0.15), (0.68, 0.30),
-            (0.66, 0.44)], "#2a3542")
-    S.rect(0.04, 0.40, 0.86, 0.80, "#182a42")
-    S.rect(0.04, 0.40, 0.86, 0.46, "#2a405d")
+            (0.66, 0.44)], "#b2b5b1")
+    S.rect(0.04, 0.40, 0.86, 0.80, "#3b4a58")
+    S.rect(0.04, 0.40, 0.86, 0.46, "#54677a")
     for i in range(12):
         u0 = 0.055 + i * 0.066
         lit = i % 4 != 2
-        S.rect(u0, 0.48, u0 + 0.05, 0.78, AMBER if lit else "#0a111d")
-    S.poly([(0.30, 0.48), (0.35, 0.66), (0.31, 0.78), (0.27, 0.56)], "#0a111d")
-    S.poly([(0.62, 0.48), (0.67, 0.62), (0.63, 0.78), (0.59, 0.54)], "#0a111d")
+        S.rect(u0, 0.48, u0 + 0.05, 0.78, "#f6d24a" if lit else "#1d2733")
+    S.poly([(0.30, 0.48), (0.35, 0.66), (0.31, 0.78), (0.27, 0.56)], "#1d2733")
+    S.poly([(0.62, 0.48), (0.67, 0.62), (0.63, 0.78), (0.59, 0.54)], "#1d2733")
     # fire coming off the roof
     S.poly([(0.05, 0.42), (0.09, 0.12), (0.13, 0.32), (0.17, 0.06), (0.21, 0.30),
             (0.25, 0.16), (0.29, 0.42)], RED)
     S.poly([(0.08, 0.42), (0.12, 0.24), (0.15, 0.34), (0.18, 0.18), (0.22, 0.32),
-            (0.25, 0.26), (0.28, 0.42)], AMBER)
-    S.rect(0, 0.80, 1, 1, "#0b1220")
+            (0.25, 0.26), (0.28, 0.42)], "#f6d24a")
+    S.rect(0, 0.80, 1, 1, "#d3cbb9")
     for u0, wd in ((0.42, 0.06), (0.50, 0.05), (0.58, 0.07), (0.70, 0.05),
                    (0.78, 0.06), (0.20, 0.05)):
-        S.rect(u0, 0.84, u0 + wd, 0.92, "#1c2738")
+        S.rect(u0, 0.84, u0 + wd, 0.92, "#8a949c")
 
 
 def art_nvidia(S):
     """A GPU package with a route arrow running into China's flag."""
-    S.rect(0, 0, 1, 1, "#0a1c1a")
+    S.rect(0, 0, 1, 1, "#e9f0e6")
     for i in range(4):
-        S.line(0, 0.16 + i * 0.23, 1, 0.16 + i * 0.23, "#12332a", 2)
-    # chip package, gold pins, die
-    S.rect(0.05, 0.20, 0.40, 0.82, "#0f2a19")
-    S.rect(0.09, 0.26, 0.36, 0.76, "#1b4a2b")
-    S.rect(0.135, 0.36, 0.315, 0.66, "#0b2416")
+        S.line(0, 0.16 + i * 0.23, 1, 0.16 + i * 0.23, "#c8ddc9", 2)
+    S.rect(0.05, 0.20, 0.40, 0.82, "#1e4630")
+    S.rect(0.09, 0.26, 0.36, 0.76, "#2c6b45")
+    S.rect(0.135, 0.36, 0.315, 0.66, "#123524")
     S.poly([(0.165, 0.42), (0.285, 0.42), (0.225, 0.56)], "#8fe07e")
     for i in range(4):
         v = 0.28 + i * 0.14
-        S.rect(0.045, v, 0.085, v + 0.085, AMBER)
-        S.rect(0.365, v, 0.405, v + 0.085, AMBER)
-    # destination: China's flag
-    S.rect(0.735, 0.14, 0.99, 0.86, "#c8342b")
+        S.rect(0.045, v, 0.085, v + 0.085, "#c9a23c")
+        S.rect(0.365, v, 0.405, v + 0.085, "#c9a23c")
+    S.rect(0.735, 0.14, 0.99, 0.86, RED)
     star(S.d, S.x + 0.865 * S.w, S.y + 0.40 * S.h, S.h * 0.115, "#f6d24a")
-    S.pline(S.w * 0.715, S.h * 0.08, S.w * 0.715, S.h * 0.94, "#cfdae4", 3)
-    # the route, drawn over the flag so it clearly lands inside it
+    S.pline(S.w * 0.715, S.h * 0.08, S.w * 0.715, S.h * 0.94, "#8a949c", 3)
     S.poly([(0.43, 0.40), (0.66, 0.40), (0.66, 0.28), (0.86, 0.52),
-            (0.66, 0.76), (0.66, 0.64), (0.43, 0.64)], AMBER)
+            (0.66, 0.76), (0.66, 0.64), (0.43, 0.64)], "#16202c")
 
 
 def art_oregon(S):
     """A courthouse, a gavel over a rifle magazine."""
-    S.rect(0, 0, 1, 1, "#0b1a29")
-    S.rect(0.46, 0.30, 1.0, 0.86, "#16253c")
-    S.poly([(0.44, 0.30), (0.725, 0.05), (1.0, 0.30)], "#22364f")
-    S.rect(0.44, 0.30, 1.0, 0.36, "#2f4a67")
+    S.rect(0, 0, 1, 1, "#f4ecda")
+    S.rect(0.46, 0.30, 1.0, 0.86, "#cdb891")
+    S.poly([(0.44, 0.30), (0.725, 0.05), (1.0, 0.30)], "#b39c72")
+    S.rect(0.44, 0.30, 1.0, 0.36, "#a68f66")
     for i in range(4):
         u0 = 0.505 + i * 0.122
-        S.rect(u0 - 0.007, 0.355, u0 + 0.082, 0.385, "#4b6d92")
-        S.rect(u0, 0.385, u0 + 0.075, 0.78, "#3a5878")
-    S.rect(0.46, 0.78, 1.0, 0.84, "#25384f")
-    S.rect(0.42, 0.84, 1.0, 0.90, "#1b2b40")
-    S.rect(0.40, 0.90, 1.0, 0.97, "#142234")
+        S.rect(u0 - 0.007, 0.355, u0 + 0.082, 0.385, "#e2d3b0")
+        S.rect(u0, 0.385, u0 + 0.075, 0.78, "#e2d3b0")
+    S.rect(0.46, 0.78, 1.0, 0.84, "#c8b590")
+    S.rect(0.42, 0.84, 1.0, 0.90, "#b8a37c")
+    S.rect(0.40, 0.90, 1.0, 0.97, "#a08d69")
     # magazine with brass rounds, bottom left
     hp = S.h
-    S.prect(hp * 0.10, hp * 0.60, hp * 0.62, hp * 0.95, "#2b3444")
-    S.prect(hp * 0.10, hp * 0.60, hp * 0.62, hp * 0.67, "#414f63")
+    S.prect(hp * 0.10, hp * 0.60, hp * 0.62, hp * 0.95, "#3d4a5c")
+    S.prect(hp * 0.10, hp * 0.60, hp * 0.62, hp * 0.67, "#5f7284")
     for i in range(4):
-        S.pdot(hp * 0.10 + hp * 0.10 + i * hp * 0.14, hp * 0.77, hp * 0.045, AMBER)
+        S.pdot(hp * 0.10 + hp * 0.10 + i * hp * 0.14, hp * 0.77, hp * 0.045, "#c9a23c")
     # gavel laid across it
-    S.ppoly(rrect(hp * 0.62, hp * 0.70, hp * 0.56, hp * 0.085, -42), "#b98a3f")
-    S.ppoly(rrect(hp * 0.30, hp * 0.30, hp * 0.34, hp * 0.19, -42), "#d8a94e")
-    S.ppoly(rrect(hp * 0.30, hp * 0.30, hp * 0.36, hp * 0.075, 48), "#e8c069")
+    S.ppoly(rrect(hp * 0.62, hp * 0.70, hp * 0.56, hp * 0.085, -42), "#8a6a4a")
+    S.ppoly(rrect(hp * 0.30, hp * 0.30, hp * 0.34, hp * 0.19, -42), RED)
+    S.ppoly(rrect(hp * 0.30, hp * 0.30, hp * 0.36, hp * 0.075, 48), "#d9535a")
 
 
 def art_sydney(S):
     """Sydney: a hard sun over the Opera House shells and the harbour."""
-    S.rect(0, 0, 1, 1, "#2a1622")
+    S.rect(0, 0, 1, 1, "#f8e2b2")
     cx, cy = S.p(0.78, 0.31)
     for i in range(10):
         a = math.radians(i * 36)
@@ -326,94 +326,97 @@ def art_sydney(S):
         S.d.polygon([(cx + r0 * math.cos(a - 0.07), cy + r0 * math.sin(a - 0.07)),
                      (cx + r1 * math.cos(a), cy + r1 * math.sin(a)),
                      (cx + r0 * math.cos(a + 0.07), cy + r0 * math.sin(a + 0.07))],
-                    fill=AMBER)
-    S.circ(0.78, 0.31, 0.185, AMBER)
-    S.rect(0, 0.64, 1, 1, "#123a4a")
-    S.poly([(0.06, 0.94), (0.11, 0.56), (0.25, 0.94)], "#e8eef2")
-    S.poly([(0.18, 0.94), (0.27, 0.46), (0.41, 0.94)], "#dfe8ee")
-    S.poly([(0.33, 0.94), (0.42, 0.52), (0.56, 0.94)], "#e8eef2")
-    S.poly([(0.48, 0.94), (0.57, 0.44), (0.71, 0.94)], "#dfe8ee")
-    S.rect(0.02, 0.92, 0.74, 0.965, "#0a1f2a")
+                    fill=RED)
+    S.circ(0.78, 0.31, 0.185, RED)
+    S.rect(0, 0.64, 1, 1, "#bfd8d6")
+    S.poly([(0.06, 0.94), (0.11, 0.56), (0.25, 0.94)], "#fffdf6")
+    S.poly([(0.18, 0.94), (0.27, 0.46), (0.41, 0.94)], "#eef1ea")
+    S.poly([(0.33, 0.94), (0.42, 0.52), (0.56, 0.94)], "#fffdf6")
+    S.poly([(0.48, 0.94), (0.57, 0.44), (0.71, 0.94)], "#eef1ea")
+    S.rect(0.02, 0.92, 0.74, 0.965, "#3b4a58")
     for i in range(6):
-        S.wave(0.72 + i * 0.045, 0.98, 0.72 + i * 0.05, 0.02, "#2c7f96", 2)
+        S.wave(0.72 + i * 0.045, 0.98, 0.72 + i * 0.05, 0.02, "#8fb5b8", 2)
 
 
 def art_elnino(S):
-    """A wan, hot globe and a thermometer: the UN's El Nino warning."""
-    S.rect(0, 0, 1, 1, "#0a1a29")
-    S.circ(0.40, 0.44, 0.34, "#123a4f", outline="#2c7f96", width=2)
+    """A hot globe and a thermometer: the UN's El Nino warning."""
+    S.rect(0, 0, 1, 1, "#e9eff1")
+    S.circ(0.40, 0.44, 0.34, "#cfe4ea", outline="#8fb8c6", width=2)
     S.poly([(0.24, 0.22), (0.36, 0.28), (0.42, 0.40), (0.32, 0.44),
-            (0.22, 0.34)], "#2f7d5c")
-    S.poly([(0.46, 0.52), (0.58, 0.46), (0.62, 0.62), (0.48, 0.66)], "#2f7d5c")
-    S.poly([(0.50, 0.20), (0.66, 0.24), (0.60, 0.32), (0.46, 0.30)], "#2f7d5c")
+            (0.22, 0.34)], "#7fae86")
+    S.poly([(0.46, 0.52), (0.58, 0.46), (0.62, 0.62), (0.48, 0.66)], "#7fae86")
+    S.poly([(0.50, 0.20), (0.66, 0.24), (0.60, 0.32), (0.46, 0.30)], "#7fae86")
     for i in range(6):
-        S.wave(0.02 + i * 0.075, 0.16 + i * 0.075, 0.86, 0.03, "#2c7f96", 2)
-    S.rect(0.80, 0.14, 0.885, 0.70, "#9fb4c6")
+        S.wave(0.02 + i * 0.075, 0.16 + i * 0.075, 0.86, 0.03, "#9fc4cf", 2)
+    S.rect(0.80, 0.14, 0.885, 0.70, "#8a949c")
     S.rect(0.823, 0.30, 0.862, 0.68, RED)
     S.circ(0.8425, 0.74, 0.095, RED)
     for i in range(3):
-        S.line(0.70, 0.22 + i * 0.10, 0.785, 0.22 + i * 0.10, AMBER, 2)
+        S.line(0.70, 0.22 + i * 0.10, 0.785, 0.22 + i * 0.10, "#c9a23c", 2)
 
 
 def art_papua(S):
     """Unrest: flames, a crowd with raised fists, Indonesia's flag."""
-    S.rect(0, 0, 1, 1, "#1a1220")
+    S.rect(0, 0, 1, 1, "#f1e9d7")
     S.poly([(0.28, 0.72), (0.34, 0.40), (0.40, 0.56), (0.47, 0.26),
             (0.54, 0.52), (0.61, 0.34), (0.69, 0.72)], RED)
     S.poly([(0.36, 0.72), (0.42, 0.48), (0.47, 0.60), (0.53, 0.42),
-            (0.60, 0.62), (0.64, 0.72)], AMBER)
-    S.rect(0, 0.72, 1, 1, "#120d18")
+            (0.60, 0.62), (0.64, 0.72)], "#f6d24a")
+    S.rect(0, 0.72, 1, 1, "#ddd0b8")
     hpx = S.h * 0.48
     for i, u in enumerate((0.10, 0.26, 0.42, 0.58, 0.74, 0.90)):
         cx = u * S.w
         S.prect(cx - S.h * 0.065, S.h * 0.72 - hpx * 0.52, cx + S.h * 0.065,
-                S.h * 0.99, "#2a2030" if i % 2 else "#231a28")
+                S.h * 0.99, "#3d4a5c" if i % 2 else "#2b3444")
         S.pell(cx - S.h * 0.048, S.h * 0.72 - hpx * 0.70, cx + S.h * 0.048,
-               S.h * 0.72 - hpx * 0.52, "#3a2c3a")
-    S.prect(S.w * 0.30, S.h * 0.16, S.w * 0.317, S.h * 0.54, "#3a2c3a")
-    S.prect(S.w * 0.70, S.h * 0.22, S.w * 0.717, S.h * 0.56, "#3a2c3a")
-    S.rect(0.02, 0.08, 0.20, 0.19, "#c8342b")
-    S.rect(0.02, 0.19, 0.20, 0.30, "#eef2f5")
+               S.h * 0.72 - hpx * 0.52, "#4d5e70")
+    S.prect(S.w * 0.30, S.h * 0.16, S.w * 0.317, S.h * 0.54, "#4d5e70")
+    S.prect(S.w * 0.70, S.h * 0.22, S.w * 0.717, S.h * 0.56, "#4d5e70")
+    S.rect(0.02, 0.08, 0.20, 0.19, RED)
+    S.rect(0.02, 0.19, 0.20, 0.30, "#fffdf6")
+    S.rect(0.02, 0.08, 0.20, 0.30, None, "#c8c1b1", 1)
 
 
 def art_ethiopia(S):
     """Parliament, the flag, and the amended constitution on a page."""
-    S.rect(0, 0, 1, 1, "#0b1a29")
-    S.rect(0.46, 0.40, 0.99, 0.86, "#16253c")
-    S.poly([(0.44, 0.40), (0.725, 0.14), (1.0, 0.40)], "#22364f")
-    S.rect(0.44, 0.40, 1.0, 0.46, "#2f4a67")
+    S.rect(0, 0, 1, 1, "#f2ecd9")
+    S.rect(0.46, 0.40, 0.99, 0.86, "#d8c8a6")
+    S.poly([(0.44, 0.40), (0.725, 0.14), (1.0, 0.40)], "#c2ae87")
+    S.rect(0.44, 0.40, 1.0, 0.46, "#b8a37c")
     for i in range(4):
         u0 = 0.505 + i * 0.115
-        S.rect(u0, 0.48, u0 + 0.062, 0.84, "#3a5878")
-    S.rect(0.44, 0.84, 1.0, 0.90, "#25384f")
-    S.rect(0.42, 0.90, 1.0, 0.97, "#142234")
+        S.rect(u0, 0.48, u0 + 0.062, 0.84, "#e8dcc0")
+    S.rect(0.44, 0.84, 1.0, 0.90, "#c8b590")
+    S.rect(0.42, 0.90, 1.0, 0.97, "#a08d69")
     S.rect(0.03, 0.12, 0.30, 0.26, "#2f8a4a")
     S.rect(0.03, 0.26, 0.30, 0.40, "#f0c419")
-    S.rect(0.03, 0.40, 0.30, 0.54, "#c8342b")
+    S.rect(0.03, 0.40, 0.30, 0.54, RED)
     S.circ(0.165, 0.33, 0.055, "#1c5fa8")
     star(S.d, S.x + 0.165 * S.w, S.y + 0.33 * S.h, S.h * 0.035, "#f0c419")
-    S.pline(S.w * 0.03, S.h * 0.10, S.w * 0.03, S.h * 0.92, "#cfdae4", 3)
-    S.poly([(0.58, 0.60), (0.88, 0.60), (0.88, 0.96), (0.58, 0.96)], "#e8eef2")
+    S.pline(S.w * 0.03, S.h * 0.10, S.w * 0.03, S.h * 0.92, "#8a949c", 3)
+    S.poly([(0.58, 0.60), (0.88, 0.60), (0.88, 0.96), (0.58, 0.96)], "#fffdf6")
+    S.poly([(0.58, 0.60), (0.88, 0.60), (0.88, 0.96), (0.58, 0.96)],
+           None, "#c8c1b1")
     for i in range(4):
-        S.rect(0.615, 0.68 + i * 0.06, 0.845, 0.705 + i * 0.06, "#8fa6bd")
+        S.rect(0.615, 0.68 + i * 0.06, 0.845, 0.705 + i * 0.06, "#b9c0c6")
 
 
 def art_hormuz(S):
     """A tanker in the strait, mines in the water, one going off."""
-    S.rect(0, 0, 1, 1, "#0d1a2a")
+    S.rect(0, 0, 1, 1, "#f1e6ce")
     S.circ(0.90, 0.16, 0.09, AMBER)
-    S.rect(0, 0.46, 1, 1, "#0d2a3c")
+    S.rect(0, 0.46, 1, 1, "#c3dcdd")
     for i in range(4):
-        S.wave(0.01, 0.99, 0.50 + i * 0.13, 0.018, "#1d5875", 2)
-    # tanker: hull, red boot-topping, deck, white bridge
-    S.poly([(0.03, 0.52), (0.60, 0.52), (0.565, 0.76), (0.065, 0.76)], "#232f3f")
-    S.poly([(0.048, 0.60), (0.585, 0.60), (0.565, 0.72), (0.065, 0.72)], "#c8342b")
-    S.rect(0.06, 0.44, 0.54, 0.53, "#43596f")
+        S.wave(0.01, 0.99, 0.50 + i * 0.13, 0.018, "#a4c6c9", 2)
+    S.poly([(0.03, 0.52), (0.60, 0.52), (0.565, 0.76), (0.065, 0.76)], "#2b3a4a")
+    S.poly([(0.048, 0.60), (0.585, 0.60), (0.565, 0.72), (0.065, 0.72)], RED)
+    S.rect(0.06, 0.44, 0.54, 0.53, "#5a748d")
     for i in range(5):
-        S.rect(0.09 + i * 0.09, 0.40, 0.14 + i * 0.09, 0.45, "#5a748d")
-    S.rect(0.54, 0.28, 0.655, 0.53, "#e4ecf3")
-    S.rect(0.555, 0.33, 0.640, 0.40, "#2c435d")
-    S.rect(0.583, 0.17, 0.612, 0.29, "#e4ecf3")
+        S.rect(0.09 + i * 0.09, 0.40, 0.14 + i * 0.09, 0.45, "#7d94a8")
+    S.rect(0.54, 0.28, 0.655, 0.53, "#fffdf6")
+    S.rect(0.54, 0.28, 0.655, 0.53, None, "#8a949c", 1)
+    S.rect(0.555, 0.33, 0.640, 0.40, "#3b4a58")
+    S.rect(0.583, 0.17, 0.612, 0.29, "#fffdf6")
     mine(S, 0.74, 0.86, S.h * 0.062)
     mine(S, 0.86, 0.66, S.h * 0.062)
     blast(S, 0.315, 0.44, S.h * 0.13)
@@ -467,8 +470,8 @@ PINS = [
 
 def draw_map(d, box):
     x, y, w, h = box
-    d.rectangle([x, y, x + w, y + h], fill="#0a1929", outline=HAIR)
-    spread(d, x + 8, y + 5, "WHERE IT HAPPENED", F(SANS_B, 9), CYAN, 2.0)
+    d.rectangle([x, y, x + w, y + h], fill="#e2ece5", outline=HAIR)
+    spread(d, x + 8, y + 5, "WHERE IT HAPPENED", F(SANS_B, 9), RED, 2.0)
     mx, my, mw, mh = x + 4, y + 18, w - 8, h - 22
 
     def pr(lon, lat):
@@ -476,18 +479,18 @@ def draw_map(d, box):
 
     for lat in (-60, -30, 0, 30, 60):
         _, yy = pr(0, lat)
-        d.line([(mx, yy), (mx + mw, yy)], fill="#12293d")
+        d.line([(mx, yy), (mx + mw, yy)], fill="#cde0d3")
     for lon in range(-150, 180, 30):
         xx, _ = pr(lon, 0)
-        d.line([(xx, my), (xx, my + mh)], fill="#12293d")
+        d.line([(xx, my), (xx, my + mh)], fill="#cde0d3")
     for poly in CONTINENTS:
         d.polygon([pr(lon, lat) for lon, lat in poly],
-                  fill="#1a4460", outline="#2f6d8e")
+                  fill="#9db39a", outline="#7d9878")
     for lon, lat, num in PINS:
         px, py = pr(lon, lat)
         r = 6.5
-        d.ellipse([px - r, py - r, px + r, py + r], fill=AMBER, outline=BG)
-        d.text((px, py - 0.5), num, font=F(SANS_B, 8), fill="#071426", anchor="mm")
+        d.ellipse([px - r, py - r, px + r, py + r], fill=RED, outline="#fffdf6")
+        d.text((px, py - 0.5), num, font=F(SANS_B, 8), fill="#fffdf6", anchor="mm")
 
 
 # --------------------------------------------------------------------------- #
@@ -568,37 +571,40 @@ ALSO = [
 # Sections
 # --------------------------------------------------------------------------- #
 def masthead(d):
-    spread(d, MG, 16, "THE WORLD IN ONE DAY", F(SANS_B, 22), CYAN, 3.4)
+    d.rectangle([MG, 8, W - MG, 152], fill=BAND)
+    spread(d, MG + 14, 16, "THE WORLD IN ONE DAY", F(SANS_B, 22), "#f7f2e6", 3.4)
     sources = "30 STORIES  \u00b7  9 REGIONS  \u00b7  41 SOURCES"
     s1, f1 = fit1(sources, SANS, 12, 420, "masthead sources")
-    d.text((1008, 24), s1, font=f1, fill=MUTED, anchor="rt")
+    d.text((W - MG - 14, 24), s1, font=f1, fill="#c8d2dc", anchor="rt")
     # the date, measured to sit inside the margins (58px -> 903px wide)
     date, df = fit1("FRIDAY 4 DECEMBER 2026", SERIF_B, 58, 960, "date")
-    d.text((MG - 1, 50), date, font=df, fill=TEXT, anchor="lt")
+    d.text((MG + 13, 50), date, font=df, fill="#f7f2e6", anchor="lt")
     # two kicker lines; the red date-check pill rides the second one
     pf = F(SANS_B, 10)
     ptxt = "DATE CHECK  4 DEC 2026"
     pw = tw(ptxt, pf) + 24
-    d.rounded_rectangle([1008 - pw, 128, 1008, 150], radius=11, fill=RED)
-    d.text((1008 - pw / 2, 139), ptxt, font=pf, fill="#ffffff", anchor="mm")
+    d.rounded_rectangle([1008 - 14 - pw, 126, 1008 - 14, 148], radius=11, fill=RED)
+    d.text((1008 - 14 - pw / 2, 137), ptxt, font=pf, fill="#fffdf6", anchor="mm")
     k1, kf1 = fit1("Gaza force in 60 days  \u00b7  Kyiv centre hit, 4 killed  \u00b7  "
                    "Nvidia chips smuggled to China", SANS, 15, 992, "kicker 1")
-    d.text((MG, 116), k1, font=kf1, fill=MUTED, anchor="lt")
+    d.text((MG + 13, 116), k1, font=kf1, fill="#c8d2dc", anchor="lt")
     k2, kf2 = fit1("Plus Ethiopia's constitution, Papua's 47 dead, Hormuz mines, "
                    "a record $19.7tn in billionaire wealth.", SANS, 15,
-                   1008 - pw - 16 - MG, "kicker 2")
-    d.text((MG, 134), k2, font=kf2, fill=MUTED, anchor="lt")
+                   1008 - pw - 43 - MG, "kicker 2")
+    d.text((MG + 13, 134), k2, font=kf2, fill="#c8d2dc", anchor="lt")
 
 
 def numbers_band(d, y):
-    spread(d, MG, y, "IN NUMBERS", F(SANS_B, 11), CYAN, 2.6)
+    spread(d, MG, y, "IN NUMBERS", F(SANS_B, 11), RED, 2.6)
     tile_w = 162
     gap = (W - 2 * MG - 6 * tile_w) / 5.0
     top, hgt = y + 18, 52
+    d.rectangle([MG, top, W - MG, top + hgt], fill=CREAM, outline=HAIR)
     for i, (num, cap) in enumerate(NUMBERS):
         x = MG + i * (tile_w + gap)
-        d.rectangle([x, top, x + tile_w, top + hgt], fill=PANEL, outline=HAIR)
-        d.text((x + 10, top + 4), num, font=F(SERIF_B, 28), fill=AMBER, anchor="lt")
+        if i:
+            d.line([(x - gap / 2, top + 6), (x - gap / 2, top + hgt - 6)], fill="#d8cfb8")
+        d.text((x + 10, top + 4), num, font=F(SERIF_B, 28), fill=RED, anchor="lt")
         cap_l, cf = fit(cap, SANS, 8, tile_w - 16, 2, "cap " + cap)
         cy = top + 38
         for line in cap_l:
@@ -614,18 +620,18 @@ def hero_row(d, y):
         art(Sc(d, (x, y, cw, art_h)))
         d.line([(x, y + art_h), (x + cw, y + art_h)], fill=HAIR)
         k, kf = fit1(kick, SANS_B, 9, cw - 24, "hero kicker")
-        d.text((x + 12, y + art_h + 8), k, font=kf, fill=CYAN, anchor="lt")
-        hl, hf = fit(head, SANS_B, 21, cw - 24, 2, "hero head " + head)
+        d.text((x + 12, y + art_h + 8), k, font=kf, fill=RED, anchor="lt")
+        hl, hf = fit(head, SERIF_B, 21, cw - 24, 2, "hero head " + head)
         cy = y + art_h + 24
         for line in hl:
             d.text((x + 12, cy), line, font=hf, fill=TEXT, anchor="lt")
             cy += 23
         bl, bf = fit(body, SANS, 10, cw - 24, 2, "hero body " + head)
-        cy = y + art_h + 78
+        cy = y + art_h + 72
         for line in bl:
             d.text((x + 12, cy), line, font=bf, fill=MUTED, anchor="lt")
-            cy += 12.5
-        d.text((x + 12, y + ch - 16), src, font=F(SANS, 8), fill=DIM, anchor="lt")
+            cy += 12.0
+        d.text((x + 12, y + ch - 13), src, font=F(SANS_B, 8), fill=DIM, anchor="lt")
 
 
 def medium_grid(d, y0):
@@ -640,8 +646,8 @@ def medium_grid(d, y0):
         tx = x + art_w + 18
         twid = cw - (art_w + 18) - 10
         k, kf = fit1(kick, SANS_B, 8, twid, "med kicker")
-        d.text((tx, y + 10), k, font=kf, fill=CYAN, anchor="lt")
-        hl, hf = fit(head, SANS_B, 13, twid, 2, "med head " + head)
+        d.text((tx, y + 10), k, font=kf, fill=RED, anchor="lt")
+        hl, hf = fit(head, SERIF_B, 13, twid, 2, "med head " + head)
         cy = y + 24
         for line in hl:
             d.text((tx, cy), line, font=hf, fill=TEXT, anchor="lt")
@@ -650,29 +656,28 @@ def medium_grid(d, y0):
         for line in bl:
             d.text((tx, cy + 1), line, font=bf, fill=MUTED, anchor="lt")
             cy += 10
-        d.text((tx, y + ch - 13), src, font=F(SANS, 7), fill=DIM, anchor="lt")
+        d.text((tx, y + ch - 13), src, font=F(SANS_B, 7), fill=DIM, anchor="lt")
 
 
 def bottom_band(d, y0):
     draw_map(d, (MG, y0, 470, 210))
     x = 498
-    spread(d, x, y0 + 2, "ALSO ON THE DAY", F(SANS_B, 11), CYAN, 2.6)
+    spread(d, x, y0 + 2, "ALSO ON THE DAY", F(SANS_B, 11), RED, 2.6)
     cy = y0 + 18
     for i, item in enumerate(ALSO):
-        d.text((x, cy), "%02d" % (i + 1), font=F(SANS_B, 9), fill=AMBER, anchor="lt")
+        d.text((x, cy), "%02d" % (i + 1), font=F(SANS_B, 9), fill=RED, anchor="lt")
         line, lf = fit1(item, SANS, 9, 1008 - (x + 22), "also %02d" % (i + 1))
         d.text((x + 22, cy), line, font=lf, fill=TEXT if i < 6 else MUTED, anchor="lt")
         cy += 9.5
 
 
 def footer(d):
-    d.line([(MG, 922), (W - MG, 922)], fill=HAIR)
+    d.line([(MG, 922), (W - MG, 922)], fill="#9a9384")
     line, lf = fit1("Scenes are drawn, not photographs.  Sources: Reuters, AP, "
-                    "Kyiv Post, AFP, ABC, UN.", SANS, 10, 620, "footer left")
-    d.text((MG, 932), line, font=lf, fill=MUTED, anchor="lt")
-    line2, lf2 = fit1("make.fun  \u00b7  news-image-20261204", SANS, 10, 260,
-                      "footer brand")
-    d.text((1008, 932), line2, font=lf2, fill=MUTED, anchor="rt")
+                    "Kyiv Post, AFP, ABC, UN, Al Jazeera.  "
+                    "make.fun  \u00b7  news-image-20261204", SANS, 10, 992,
+                    "footer")
+    d.text((MG, 932), line, font=lf, fill=DIM, anchor="lt")
 
 
 def main():
