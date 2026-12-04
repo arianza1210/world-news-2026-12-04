@@ -6,8 +6,8 @@
 
 One image that sums up Friday 4 December 2026's world news: a front page with the
 day's three biggest stories drawn flat (Gaza's peacekeeping force, the strike on a
-Kyiv shopping centre, smuggled Nvidia chips), nine more drawn scenes, six key numbers, a
-pinned world map and 18 one-line stories (30 stories in all). `draw.py` draws it with Pillow, every
+Kyiv shopping centre, smuggled Nvidia chips), six more cards, six key numbers, a
+pinned world map, 21 one-line stories and a date-check column (30 stories in all). `draw.py` draws it with Pillow, every
 string measured and fitted so nothing overflows; `main.ts` copies the result to
 `$MAKEFUN_OUTPUT_DIR/entry.png` after checking the PNG is whole, 1024×1024 and
 under 1 MiB.

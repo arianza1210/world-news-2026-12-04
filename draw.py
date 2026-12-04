@@ -314,8 +314,8 @@ def art_oregon(S):
     S.rect(0.03, 0.66, 0.33, 0.70, "#6f777f")
     S.circ(0.18, 0.80, 0.075, "#fffdf6")
     # wooden gavel above it
-    S.ppoly(rrect(0.145 * S.w, 0.415 * S.h, 0.36 * S.h, 0.042 * S.h, -34), "#8a5a34")
-    S.ppoly(rrect(0.19 * S.w, 0.29 * S.h, 0.30 * S.h, 0.155 * S.h, -34), "#8a5a34")
+    S.ppoly(rrect(0.115 * S.w, 0.395 * S.h, 0.34 * S.h, 0.05 * S.h, -34), "#8a5a34")
+    S.ppoly(rrect(0.16 * S.w, 0.30 * S.h, 0.26 * S.h, 0.13 * S.h, -34), "#8a5a34")
 
 
 def art_sydney(S):
@@ -362,7 +362,7 @@ def art_papua(S):
     hp = 0.40 * S.h
     for cx0, arm in ((0.13, -1), (0.27, 1), (0.41, -1)):
         cxp = cx0 * S.w
-        top = 0.74 * S.h - hp
+        top = 0.80 * S.h - hp
         S.prect(cxp - hp * 0.20, top + hp * 0.34, cxp + hp * 0.20,
                 top + hp * 0.95, "#243447")                    # body
         S.pell(cxp - hp * 0.16, top, cxp + hp * 0.16, top + hp * 0.32,
@@ -427,83 +427,6 @@ def art_hormuz(S):
     spiky(S, 0.80, 0.86, S.h * 0.07, "#16202c")
     spiky(S, 0.91, 0.66, S.h * 0.055, "#16202c")
     burst(S, 0.15, 0.50, S.h * 0.17, "#e8703a", "#f6d24a")
-
-
-def rot(pts, cx, cy, deg):
-    a = math.radians(deg)
-    ca, sa = math.cos(a), math.sin(a)
-    return [(cx + (x - cx) * ca - (y - cy) * sa,
-             cy + (x - cx) * sa + (y - cy) * ca) for x, y in pts]
-
-
-def art_nepal(S):
-    """Floodwater: tilted houses standing in brown water, one boat."""
-    S.rect(0, 0, 1, 1, "#e9e6dc")                      # pale sky
-    S.rect(0, 0.32, 1, 1, "#8a6239")                   # brown floodwater
-    S.rect(0, 0.32, 1, 0.35, "#a2774a")                # water line
-    for cx, tilt in ((0.20, -13), (0.41, 9), (0.60, -7)):
-        cxp, base = cx * S.w, 0.62 * S.h
-        w, h = S.h * 0.30, S.h * 0.24
-        S.ppoly(rot([(cxp - w / 2, base - h), (cxp + w / 2, base - h),
-                     (cxp + w / 2, base), (cxp - w / 2, base)], cxp, base, tilt),
-                "#e6dcc3")
-        S.ppoly(rot([(cxp - w * 0.55, base - h), (cxp, base - h * 1.66),
-                     (cxp + w * 0.55, base - h)], cxp, base, tilt), "#243447")
-        S.ppoly(rot([(cxp - w * 0.18, base - h * 0.72),
-                     (cxp + w * 0.18, base - h * 0.72),
-                     (cxp + w * 0.18, base - h * 0.40),
-                     (cxp - w * 0.18, base - h * 0.40)], cxp, base, tilt),
-                "#243447")
-    # the boat
-    S.poly([(0.70, 0.84), (0.92, 0.84), (0.88, 0.92), (0.74, 0.92)], "#243447")
-    S.prect(0.80 * S.w - 1, S.h * 0.74, 0.80 * S.w + 1, S.h * 0.85, "#243447")
-
-
-def art_haiti(S):
-    """A police jeep before a broken wall and a gang barricade."""
-    S.rect(0, 0, 1, 1, "#f0e9d9")
-    S.rect(0.02, 0.30, 0.38, 0.86, "#b9b2a4")          # wall, left of the gap
-    S.rect(0.58, 0.26, 0.98, 0.86, "#b9b2a4")          # wall, right of the gap
-    S.poly([(0.38, 0.30), (0.47, 0.50), (0.43, 0.62), (0.53, 0.78),
-            (0.58, 0.86), (0.58, 0.26), (0.38, 0.30)], "#f0e9d9")
-    S.poly([(0.38, 0.74), (0.47, 0.66), (0.58, 0.80), (0.58, 0.86),
-            (0.38, 0.86)], "#b9b2a4")                  # rubble in the gap
-    # barricade: planks and a tyre
-    S.rect(0.40, 0.74, 0.66, 0.80, "#243447")
-    S.rect(0.44, 0.64, 0.62, 0.70, "#243447")
-    S.circ(0.70, 0.80, 0.10, "#243447")
-    S.circ(0.70, 0.80, 0.042, "#f0e9d9")
-    # police jeep
-    S.poly([(0.02, 0.54), (0.28, 0.54), (0.33, 0.62), (0.35, 0.80),
-            (0.02, 0.80)], "#e9edf0")
-    S.rect(0.05, 0.58, 0.19, 0.69, "#243447")
-    S.rect(0.08, 0.48, 0.23, 0.54, "#2f6fd0")
-    S.circ(0.09, 0.80, 0.05, "#243447")
-    S.circ(0.28, 0.80, 0.05, "#243447")
-
-
-def art_rail(S):
-    """A train on a river bridge, Thailand's flag at one end, China's at the other."""
-    S.rect(0, 0, 1, 1, "#eef0e6")
-    S.rect(0, 0.66, 1, 1, "#8fb5c4")                   # river
-    S.rect(0, 0.56, 1, 0.64, "#243447")                # bridge deck
-    S.rect(0.16, 0.64, 0.20, 0.88, "#243447")          # piers
-    S.rect(0.80, 0.64, 0.84, 0.88, "#243447")
-    # train
-    S.rect(0.18, 0.40, 0.74, 0.56, "#fffdf6")
-    S.rect(0.18, 0.51, 0.74, 0.56, "#c8342b")
-    for i in range(4):
-        S.rect(0.22 + i * 0.13, 0.43, 0.31 + i * 0.13, 0.49, "#243447")
-    S.poly([(0.74, 0.40), (0.81, 0.45), (0.81, 0.56), (0.74, 0.56)], "#fffdf6")
-    # Thailand's flag
-    S.pline(S.w * 0.05, S.h * 0.18, S.w * 0.05, S.h * 0.56, "#243447", 2)
-    S.rect(0.05, 0.20, 0.19, 0.27, "#c8342b")
-    S.rect(0.05, 0.27, 0.19, 0.33, "#fffdf6")
-    S.rect(0.05, 0.33, 0.19, 0.40, "#243447")
-    # China's flag
-    S.pline(S.w * 0.95, S.h * 0.14, S.w * 0.95, S.h * 0.56, "#243447", 2)
-    S.rect(0.81, 0.16, 0.95, 0.36, "#c8342b")
-    star(S.d, S.x + 0.855 * S.w, S.y + 0.26 * S.h, S.h * 0.055, "#f0c419")
 
 
 # --------------------------------------------------------------------------- #
@@ -615,16 +538,6 @@ MEDIUM = [
     ("MIDDLE EAST  \u00b7  ENERGY", art_hormuz, "Tankers hit mines in Hormuz",
      "Iran says more tankers struck naval mines; oil inches up after a 2% drop.",
      "Reuters  \u00b7  AP"),
-    ("SOUTH ASIA  \u00b7  FLOODS", art_nepal, "Nepal floods leave villages under water",
-     "Rivers top their banks on the plains; families leave by boat.",
-     "Reuters  \u00b7  AP"),
-    ("CARIBBEAN  \u00b7  UNREST", art_haiti, "Haiti and Salvadoran forces hold a base",
-     "The base near Port-au-Prince is secured as gangs barricade streets.",
-     "AP  \u00b7  Reuters"),
-    ("SOUTHEAST ASIA  \u00b7  TRANSPORT", art_rail,
-     "Bangkok\u2013Beijing train crosses the Mekong",
-     "A through journey links Thailand and China, under both flags.",
-     "Reuters  \u00b7  AFP"),
 ]
 
 NUMBERS = [
@@ -640,6 +553,7 @@ ALSO = [
     "Rubio tells NATO that Russia is not serious about peace",
     "Israel's coalition talks hinge on two rabbis before Sunday's deadline",
     "Philippine VP Duterte takes the stand at her impeachment trial",
+    "Haiti and El Salvador forces secure a base near Port-au-Prince",
     "Cubans scavenge a sunken cargo ship",
     "Paris returns remains of six people from its 1890s 'human zoo', 134 years on",
     "A 4.0 quake shakes Los Angeles days after a 5.0",
@@ -649,11 +563,13 @@ ALSO = [
     "Nobel Peace Prize committee head denied a second term",
     "Billionaire wealth hits a record $19.7tn",
     "Indonesia's rupiah falls to a record low, its central bank intervenes",
+    "Nepal and India to link digital payments within weeks",
     "Four Bangladeshis executed in Saudi Arabia",
     "Modi hails India's women's reservation bill",
     "Lithuania seeks an EU ban on Russian tourists",
     "Houthi missile fired at Riyadh intercepted",
     "A small plane hits a Texas home, two killed",
+    "Bangkok\u2013Beijing rail journey",
     "Seattle students walk out over Initiative 638",
 ]
 
@@ -726,7 +642,7 @@ def hero_row(d, y):
 
 
 def medium_grid(d, y0):
-    cw, ch, art_w, art_h = 324, 104, 96, 74
+    cw, ch, art_w, art_h = 324, 106, 96, 74
     for i, (kick, art, head, body, src) in enumerate(MEDIUM):
         col, row = i % 3, i // 3
         x = MG + col * (cw + 10)
@@ -751,7 +667,7 @@ def medium_grid(d, y0):
 
 
 def bottom_band(d, y0):
-    draw_map(d, (MG, y0, 470, 186))
+    draw_map(d, (MG, y0, 470, 210))
     x = 498
     spread(d, x, y0 + 2, "ALSO ON THE DAY", F(SANS_B, 11), RED, 2.6)
     cy = y0 + 18
@@ -776,7 +692,7 @@ LEGEND = [
 ]
 
 
-def _unused_method_band(d, y0):
+def method_band(d, y0):
     """Third column: what was verified, and how to read the marks."""
     y1 = y0 + 78
     d.rectangle([MG, y0, W - MG, y1], fill=PANEL, outline=HAIR)
@@ -799,12 +715,12 @@ def _unused_method_band(d, y0):
 
 
 def footer(d):
-    d.line([(MG, 994), (W - MG, 994)], fill="#9a9384")
+    d.line([(MG, 998), (W - MG, 998)], fill="#9a9384")
     line, lf = fit1("Scenes are drawn, not photographs.  Sources: Reuters, AP, "
                     "Kyiv Post, AFP, ABC, UN, Al Jazeera.  "
                     "make.fun  \u00b7  news-image-20261204", SANS, 10, 992,
                     "footer")
-    d.text((MG, 1000), line, font=lf, fill=DIM, anchor="lt")
+    d.text((MG, 1004), line, font=lf, fill=DIM, anchor="lt")
 
 
 def main():
@@ -814,7 +730,8 @@ def main():
     numbers_band(d, 158)
     hero_row(d, 236)
     medium_grid(d, 462)
-    bottom_band(d, 800)
+    bottom_band(d, 692)
+    method_band(d, 914)
     footer(d)
     out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "entry.png")
     img.save(out, "PNG", optimize=True)
